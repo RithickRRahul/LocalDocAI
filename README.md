@@ -1,4 +1,4 @@
-# 📄 LocalDocAI — Privacy-Preserving Document Assistant
+# LocalDocAI — Local-First Document Intelligence System
 
 [![Python 3.11+](https://img.shields.io/badge/python-3.11+-blue.svg)](https://www.python.org/downloads/)
 [![Gemma 3 4B](https://img.shields.io/badge/Local%20SLM-Gemma%203%204B-purple.svg)](https://ollama.com/library/gemma3)
@@ -11,20 +11,20 @@ Upload any PDF and instantly **ask questions** or **generate a structured summar
 
 ---
 
-## ✨ What It Does
+## Features
 
 | Feature | Description |
 | :--- | :--- |
-| **🔍 Grounded Q&A** | Ask specific questions about the PDF — answers come strictly from the document with page citations |
-| **📋 Document Summary** | One-click AI summary covering the entire PDF — executive overview, key topics, and conclusions |
-| **🛡️ Anti-Hallucination** | Two-tier guardrail: cosine similarity threshold + strict prompt constraint — refuses to answer if context is missing |
-| **📑 Page Citations** | Every answer shows exact source pages with relevance percentage scores |
-| **🔒 100% Local** | Gemma 3 (4B) runs via Ollama — inference never leaves your machine |
-| **⚡ Fast Retrieval** | Sub-millisecond FAISS vector search across all indexed chunks |
+| **Grounded Q&A** | Ask specific questions about the PDF — answers come strictly from the document with page citations |
+| **Document Summary** | One-click AI summary covering the entire PDF — executive overview, key topics, and conclusions |
+| **Anti-Hallucination** | Two-tier guardrail: cosine similarity threshold + strict prompt constraint — refuses to answer if context is missing |
+| **Page Citations** | Every answer shows exact source pages with relevance percentage scores |
+| **100% Local** | Gemma 3 (4B) runs via Ollama — inference never leaves your machine |
+| **Fast Retrieval** | Sub-millisecond FAISS vector search across all indexed chunks |
 
 ---
 
-## 🏗️ Architecture
+## Architecture
 
 ```
   [ PDF Upload ]
@@ -53,7 +53,7 @@ Upload any PDF and instantly **ask questions** or **generate a structured summar
 
 ---
 
-## 🧰 Tech Stack
+## Tech Stack
 
 | Layer | Technology |
 | :--- | :--- |
@@ -69,7 +69,7 @@ Upload any PDF and instantly **ask questions** or **generate a structured summar
 
 ---
 
-## 📂 Project Structure
+## Project Structure
 
 ```
 Local_ai_project/
@@ -93,7 +93,7 @@ Local_ai_project/
 
 ---
 
-## 🚀 Setup
+## Setup
 
 ### Requirements
 - Python 3.11+
@@ -121,12 +121,12 @@ Open **http://127.0.0.1:7860** in your browser.
 
 ---
 
-## 🖥️ Using the App
+## Using the App
 
 ### Grounded Q&A
-1. Upload a PDF → click **⚡ Index Document**
-2. Go to the **🔍 Ask Questions** tab
-3. Type a question (e.g. *"What are the main findings?"*) → press Enter or click **Ask**
+1. Upload a PDF -> click **Index Document**
+2. Go to the **Ask Questions** tab
+3. Type a question (e.g. *"What are the main findings?"*) -> press Enter or click **Ask**
 4. Read the grounded answer and source citations below
 
 If the answer isn't in the document, the model responds:
@@ -134,8 +134,8 @@ If the answer isn't in the document, the model responds:
 
 ### Document Summary
 1. Upload and index a PDF (same step as above)
-2. Switch to the **📋 Summarize Document** tab
-3. Click **📋 Generate Summary**
+2. Switch to the **Summarize Document** tab
+3. Click **Generate Summary**
 4. Receive a structured output:
    - Executive overview of the document
    - Bullet-point list of key topics
@@ -145,7 +145,7 @@ The summarizer samples up to 8 pages spread evenly across the document (beginnin
 
 ---
 
-## ⚙️ Configuration
+## Configuration
 
 All defaults are set in `app.py` and can be adjusted:
 
@@ -160,7 +160,7 @@ All defaults are set in `app.py` and can be adjusted:
 
 ---
 
-## 🧪 Testing
+## Testing
 
 ```bash
 # Run all unit, integration, and E2E tests
@@ -185,7 +185,7 @@ tests/test_vector_store.py              3 passed
 ```bash
 # Static analysis
 uv run ruff check core/ tests/ app.py
-# → All checks passed!
+# -> All checks passed!
 ```
 
 ```bash
@@ -195,17 +195,18 @@ uv run python tests/verify_live_rag.py
 
 ---
 
-## 💼 Resume / Interview
+## Resume and Technical Details
 
 ### Resume Bullet
-> **LocalDocAI — Local SLM RAG Document Assistant** | *Python · FAISS · Sentence Transformers · Ollama · Gradio*
+> **LocalDocAI — Local-First RAG Document Intelligence System** | *Python, FAISS, Sentence-Transformers, Ollama, Gemma 3, PyMuPDF, Gradio*
 >
-> Built a fully local, privacy-preserving document assistant powered by **Gemma 3 (4B)**. Implemented page-aware PDF parsing, sliding-window semantic chunking, and FAISS cosine similarity search for grounded Q&A with page-level citations. Added full-document summarization using an even-page-sampling strategy to stay within SLM context limits. Engineered two-tier anti-hallucination guardrails (similarity threshold + constrained prompting). Achieved 49/49 tests passing with zero lint violations across unit, integration, E2E, and error-handling test classes.
+> - **Architected a 100% local, on-premise RAG pipeline** combining PyMuPDF page-aware extraction, sliding-window chunking, and FAISS vector indexing with 384-dim embeddings for sub-millisecond retrieval across unstructured PDFs.
+> - **Engineered deterministic Q&A with page-level citations** powered by Gemma 3 (4B), featuring a two-tier anti-hallucination guardrail and an even-sampling multi-page document summarizer deployed via Gradio.
 
-### Interview Talking Points
+### Technical Talking Points
 
 1. **Why chunk with overlap?** Avoids cutting a sentence mid-meaning — the 100-char overlap ensures semantic context isn't lost at boundaries.
 2. **Why `IndexFlatIP` over `IndexIVFFlat`?** Exact cosine similarity (after L2 normalization) with no quantization error — correct for small-to-medium document sets where recall accuracy matters more than ANN speed.
-3. **Two-tier hallucination guard** — Layer 1: similarity threshold at retrieval (no match → refuse before LLM is called). Layer 2: system prompt hard constraint (LLM instructed to refuse if context is insufficient). Defence in depth.
+3. **Two-tier hallucination guard** — Layer 1: similarity threshold at retrieval (no match -> refuse before LLM is called). Layer 2: system prompt hard constraint (LLM instructed to refuse if context is insufficient). Defense in depth.
 4. **Summary sampling strategy** — Even-spaced page sampling (indices spread from 0 to N-1) ensures first/middle/last coverage of any length document while respecting the 6000-char context budget.
 5. **Gemma 3 4B vs smaller models** — Better instruction following and structured output at 3.3 GB Q4. Trade-off: slower (~30s/summary) vs a 1.5B model (~8s) but much higher answer quality and coherence.
