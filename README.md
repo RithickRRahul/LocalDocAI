@@ -4,8 +4,7 @@
 [![Gemma 3 4B](https://img.shields.io/badge/Local%20SLM-Gemma%203%204B-purple.svg)](https://ollama.com/library/gemma3)
 [![FAISS](https://img.shields.io/badge/Vector%20Store-FAISS-green.svg)](https://github.com/facebookresearch/faiss)
 [![Gradio](https://img.shields.io/badge/UI-Gradio%206-red.svg)](https://gradio.app/)
-[![Tests](https://img.shields.io/badge/tests-49%20passed-brightgreen.svg)](#testing)
-[![Lint](https://img.shields.io/badge/lint-ruff%20clean-blue.svg)](#testing)
+[![Lint](https://img.shields.io/badge/lint-ruff%20clean-blue.svg)](https://github.com/astral-sh/ruff)
 
 Upload any PDF and instantly **ask questions** or **generate a structured summary** — all powered by a local SLM running on your own hardware. No API keys, no cloud, no data leaving your machine.
 
@@ -65,7 +64,6 @@ Upload any PDF and instantly **ask questions** or **generate a structured summar
 | **PDF Parsing** | PyMuPDF |
 | **Web UI** | Gradio 6 |
 | **Linting** | Ruff |
-| **Testing** | pytest |
 
 ---
 
@@ -80,14 +78,7 @@ Local_ai_project/
 │   ├── vector_store.py         # FAISS index + Sentence-Transformers encoder
 │   ├── rag_engine.py           # RAG pipeline, summarizer, grounding guardrails
 │   └── llm_client.py           # Ollama client (generate + stream + health check)
-├── tests/
-│   ├── test_pdf_loader.py
-│   ├── test_chunker.py
-│   ├── test_vector_store.py
-│   ├── test_rag_engine.py
-│   ├── test_expanded_suite.py  # 37 TDD + E2E + error-handling tests
-│   └── verify_live_rag.py      # Live smoke test (requires Ollama running)
-├── pyproject.toml              # Dependencies + pytest config
+├── pyproject.toml              # Dependencies config
 └── README.md
 ```
 
@@ -157,56 +148,3 @@ All defaults are set in `app.py` and can be adjusted:
 | `top_k` | `3` | Chunks retrieved per Q&A query |
 | `similarity_threshold` | `0.25` | Minimum cosine score to retrieve a chunk |
 | `temperature` | `0.1` | Low = more deterministic answers |
-
----
-
-## Testing
-
-```bash
-# Run all unit, integration, and E2E tests
-uv run pytest tests/ --ignore=tests/verify_live_rag.py -v
-```
-
-```
-tests/test_chunker.py                    3 passed
-tests/test_expanded_suite.py
-  └─ TestPDFLoaderErrorHandling          9 passed
-  └─ TestChunkerEdgeCases                9 passed
-  └─ TestVectorStoreEdgeCases            9 passed
-  └─ TestRAGEngineJourneys               8 passed
-  └─ TestLLMClientErrorHandling          2 passed
-tests/test_pdf_loader.py                 3 passed
-tests/test_rag_engine.py                 3 passed
-tests/test_vector_store.py              3 passed
-
-49 passed in ~85s
-```
-
-```bash
-# Static analysis
-uv run ruff check core/ tests/ app.py
-# -> All checks passed!
-```
-
-```bash
-# Live end-to-end smoke test (Ollama must be running)
-uv run python tests/verify_live_rag.py
-```
-
----
-
-## Resume and Technical Details
-
-### Resume Bullet
-> **LocalDocAI — Local-First RAG Document Intelligence System** | *Python, FAISS, Sentence-Transformers, Ollama, Gemma 3, PyMuPDF, Gradio*
->
-> - **Architected a 100% local, on-premise RAG pipeline** combining PyMuPDF page-aware extraction, sliding-window chunking, and FAISS vector indexing with 384-dim embeddings for sub-millisecond retrieval across unstructured PDFs.
-> - **Engineered deterministic Q&A with page-level citations** powered by Gemma 3 (4B), featuring a two-tier anti-hallucination guardrail and an even-sampling multi-page document summarizer deployed via Gradio.
-
-### Technical Talking Points
-
-1. **Why chunk with overlap?** Avoids cutting a sentence mid-meaning — the 100-char overlap ensures semantic context isn't lost at boundaries.
-2. **Why `IndexFlatIP` over `IndexIVFFlat`?** Exact cosine similarity (after L2 normalization) with no quantization error — correct for small-to-medium document sets where recall accuracy matters more than ANN speed.
-3. **Two-tier hallucination guard** — Layer 1: similarity threshold at retrieval (no match -> refuse before LLM is called). Layer 2: system prompt hard constraint (LLM instructed to refuse if context is insufficient). Defense in depth.
-4. **Summary sampling strategy** — Even-spaced page sampling (indices spread from 0 to N-1) ensures first/middle/last coverage of any length document while respecting the 6000-char context budget.
-5. **Gemma 3 4B vs smaller models** — Better instruction following and structured output at 3.3 GB Q4. Trade-off: slower (~30s/summary) vs a 1.5B model (~8s) but much higher answer quality and coherence.
